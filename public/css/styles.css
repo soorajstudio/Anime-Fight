@@ -1284,3 +1284,10 @@ input, textarea {
 }
 #uploads a:hover strong { text-decoration: underline; }
 #uploads span { font-size: .85rem; color: #aab2c8; }
+.channel-link, #player a { color: #00e5ff; }
+.channel-link { display: inline-block; margin: 24px 0; }
+#player { margin: auto; width: min(94vw, 960px, 145vh); padding: 0; background: #101422; border: none; border-radius: 12px; }
+#player::backdrop { background: #000c; }
+#player form { display: flex; justify-content: space-between; align-items: center; padding: 12px; }
+#player button { background: transparent; border: none; color: white; cursor: pointer; padding: 8px; }
+#player iframe { display: block; width: 100%; aspect-ratio: 16/9; border: none; }

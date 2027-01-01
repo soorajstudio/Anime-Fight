@@ -5,8 +5,8 @@ AnimeClash displays public anime fight uploads from the YouTube channel
 
 Visitors can search by character, anime name, or crossover. Search matches video
 titles, descriptions, and tags. Uploads are ordered by YouTube view count, highest
-first. A search with no matches restores the full catalog. Video cards open on
-YouTube. The voting page lets visitors vote for future matchups and suggest fights.
+first. A search with no matches restores the full catalog. Video cards open an
+embedded YouTube player with a direct link for videos that restrict embedding.
 
 ## Run locally
 
@@ -38,7 +38,7 @@ The server reads every page of public uploads and orders videos by view count.
 Include relevant character and anime names in titles, descriptions, or tags so
 visitors can find them.
 
-Without an API key, the catalog stays empty and displays a setup message.
+Without an API key, the browser displays the saved public/videos.json catalog.
 On refresh failure, the server retains its last successful catalog and retries
 after one minute on a subsequent request. The cache is held in memory and clears
 when the server restarts. Local MP4 files and playback are no longer supported.
@@ -67,11 +67,14 @@ Search, view ordering, and refresh behavior were tested with simulated uploads.
 
 The old MP4 files, media folder, and data/videos.json have been removed.
 
-## Hosted interface preview
+## GitHub Pages
 
-The GitHub Pages workflow publishes the public folder to the project URL.
-The preview displays the interface and a link to the channel. Channel sync and
-shared voting are pending on Pages. Local operation uses the Node API.
+The workflow runs on pushes to main and every six hours. It uses Python 3 and
+curl to read the first page of the channel's public Videos tab, including titles
+and available view counts. Search on Pages covers titles only. YouTube markup
+changes can break this import. Failed scheduled imports leave the last deployment
+online. Pushes can fall back to the committed catalog. Run python src/refresh-pages.py
+to update that copy locally. Shared voting requires the Node server.
 
 ## Hosting
 

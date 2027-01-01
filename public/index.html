@@ -53,7 +53,12 @@
     <!-- VIEW 1: FIGHT ARENA (Watch + Playlist + Likes + Comments) -->
     <section id="arenaView" class="view active">
       <p id="channelStatus" role="status"></p>
+      <dialog id="player" aria-label="YouTube video">
+        <form method="dialog"><a target="_blank" rel="noopener">Watch on YouTube ↗</a><button>Close ✕</button></form>
+        <iframe title="YouTube player" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </dialog>
       <div id="uploads" hidden></div>
+      <a class="channel-link" href="https://www.youtube.com/@aianimefight333">All uploads on YouTube ↗</a>
     </section>
 
     <!-- VIEW 2: NEXT FIGHT VOTE (Separate Menu) -->

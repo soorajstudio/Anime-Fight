@@ -50,19 +50,13 @@ brandHome.addEventListener('click', (e) => {
 
 async function init() {
   if (window.location.hash === '#vote') switchView('vote');
+  refreshUploads();
   if (staticPreview) {
-    channelStatus.textContent = 'YouTube uploads will appear here once channel sync is connected.';
-    const link = document.createElement('a');
-    link.href = 'https://www.youtube.com/@aianimefight333';
-    link.textContent = 'Visit @aianimefight333 on YouTube';
-    uploads.hidden = false;
-    uploads.append(link);
     pollCountBadge.textContent = '0';
     pollsGrid.textContent = 'Voting will be available when the service is connected.';
     suggestPollForm.querySelectorAll('input, textarea, button').forEach(field => { field.disabled = true; });
     return;
   }
-  refreshUploads();
   const response = await fetch('/api/polls');
   state.polls = (await response.json()).polls || [];
   renderPolls();
@@ -70,12 +64,19 @@ async function init() {
 
 const channelStatus = document.getElementById('channelStatus');
 const uploads = document.getElementById('uploads');
+const player = document.getElementById('player');
+const frame = player.querySelector('iframe');
+player.addEventListener('close', () => frame.removeAttribute('src'));
 
 async function refreshUploads() {
   try {
-    const response = await fetch('/api/videos', { cache: 'no-store' });
+    const response = await fetch(staticPreview ? './videos.json' : '/api/videos', { cache: 'no-store' });
     if (!response.ok) throw new Error('Video list unavailable');
-    const result = await response.json();
+    let result = await response.json();
+    if (result.error && !result.videos.length) {
+      result = await (await fetch('./videos.json')).json();
+      result.error = 'Showing saved uploads';
+    }
     state.videos = result.videos;
     state.channel = result.handle;
     state.syncError = result.error;
@@ -106,7 +107,16 @@ function renderUploads(videos, fallback) {
     const title = document.createElement('strong');
     title.textContent = video.title;
     const stats = document.createElement('span');
-    stats.textContent = video.views.toLocaleString() + ' views · Watch on YouTube ↗';
+    const views = video.views == null ? '' : video.views.toLocaleString() + (video.views === 1 ? ' view · ' : ' views · ');
+    stats.textContent = views + '▶ Play video';
+    card.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      player.querySelector('a').href = card.href;
+      frame.title = video.title;
+      frame.src = 'https://www.youtube.com/embed/' + encodeURIComponent(video.id) + '?autoplay=1';
+      player.showModal();
+    });
     card.append(image, title, stats);
     uploads.append(card);
   }
@@ -124,7 +134,6 @@ function renderPlaylist() {
 }
 
 searchInput.addEventListener('input', (e) => {
-  if (staticPreview) return;
   state.searchQuery = e.target.value.trim();
   if (voteView.classList.contains("active")) switchView("arena");
   renderPlaylist();

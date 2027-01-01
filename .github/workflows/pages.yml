@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
 permissions:
   contents: read
   pages: write
@@ -19,6 +21,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Refresh public YouTube uploads
+        run: |
+          if ! python3 src/refresh-pages.py; then
+            if [ "${{ github.event_name }}" = schedule ]; then exit 1; fi
+            echo "::warning::Using the bundled YouTube catalog"
+          fi
       - name: Prepare hosted interface
         run: |
           python3 - <<'PY'
