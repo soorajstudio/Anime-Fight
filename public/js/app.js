@@ -31,6 +31,7 @@ const icons = {
   close: '<path d="m5 5 14 14M19 5 5 19"/>',
   left: '<path d="m15 5-7 7 7 7"/>',
   right: '<path d="m9 5 7 7-7 7"/>',
+  down: '<path d="m6 9 6 6 6-6"/>',
   eye: '<path d="M1 12Q12 -4 23 12Q12 28 1 12Z"/><circle cx="12" cy="12" r="3"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
   moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>'
@@ -179,7 +180,26 @@ $('search').onclick = () => {
 };
 $('clear').onclick = () => { searching = false; route(); $('search').focus(); };
 $('query').oninput = render;
-$('sort').onchange = render;
+const sortBtn = $('sortBtn'), sortMenu = $('sortMenu');
+sortBtn.insertAdjacentHTML('beforeend', icon('down'));
+const closeSort = () => { sortMenu.hidden = true; sortBtn.setAttribute('aria-expanded', 'false'); };
+sortBtn.onclick = e => {
+  e.stopPropagation();
+  const open = sortMenu.hidden;
+  sortMenu.hidden = !open;
+  sortBtn.setAttribute('aria-expanded', String(open));
+};
+sortMenu.querySelectorAll('[role="option"]').forEach(opt => {
+  opt.onclick = () => {
+    $('sort').value = opt.dataset.value;
+    sortBtn.querySelector('span').textContent = opt.textContent;
+    sortMenu.querySelectorAll('[role="option"]').forEach(o => o.setAttribute('aria-selected', String(o === opt)));
+    closeSort();
+    render();
+  };
+});
+document.addEventListener('click', e => { if (!e.target.closest('#sortWrap')) closeSort(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !sortMenu.hidden) { closeSort(); sortBtn.focus(); } });
 
 async function refresh() {
   try {

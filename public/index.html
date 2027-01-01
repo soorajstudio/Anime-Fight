@@ -33,7 +33,7 @@
 </div>
 <section id="library">
 <div class="toolbar"><h2 id="heading">All Battles</h2>
-<label class="sort"><select id="sort" aria-label="Sort battles"><option value="views">Most viewed</option><option value="title">Title A–Z</option></select></label></div>
+<div class="sort" id="sortWrap"><input type="hidden" id="sort" value="views"><button type="button" id="sortBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Sort battles"><span>Most viewed</span></button><div id="sortMenu" role="listbox" aria-label="Sort battles" hidden><button type="button" role="option" data-value="views" aria-selected="true">Most viewed</button><button type="button" role="option" data-value="title" aria-selected="false">Title A–Z</button></div></div></div>
 <div id="find" hidden><input id="query" type="search" placeholder="Search fighters or anime…" aria-label="Search fighters or anime"><button id="clear" aria-label="Close search" data-icon="close"></button></div>
 <p id="status" role="status">Loading battles…</p>
 <div id="uploads"></div>
