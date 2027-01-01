@@ -1258,3 +1258,29 @@ input, textarea {
     width: 130px;
   }
 }
+
+#channelStatus {
+  margin: 0 0 1rem;
+  color: var(--text-secondary, #aab2c8);
+}
+#uploads:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 24px;
+}
+#uploads a {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+#uploads img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 10px;
+}
+#uploads a:hover strong { text-decoration: underline; }
+#uploads span { font-size: .85rem; color: #aab2c8; }
