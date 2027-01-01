@@ -67,6 +67,12 @@ Search, view ordering, and refresh behavior were tested with simulated uploads.
 
 The old MP4 files, media folder, and data/videos.json have been removed.
 
+## Hosted interface preview
+
+The GitHub Pages workflow publishes the public folder to the project URL.
+The preview displays the interface and a link to the channel. Channel sync and
+shared voting are pending on Pages. Local operation uses the Node API.
+
 ## Hosting
 
 Use a host that runs the Node server and provides YOUTUBE_API_KEY.

@@ -1,3 +1,4 @@
+const staticPreview = document.documentElement.dataset.hosting === 'pages';
 const state = {
   videos: [],
   polls: [],
@@ -49,6 +50,18 @@ brandHome.addEventListener('click', (e) => {
 
 async function init() {
   if (window.location.hash === '#vote') switchView('vote');
+  if (staticPreview) {
+    channelStatus.textContent = 'YouTube uploads will appear here once channel sync is connected.';
+    const link = document.createElement('a');
+    link.href = 'https://www.youtube.com/@aianimefight333';
+    link.textContent = 'Visit @aianimefight333 on YouTube';
+    uploads.hidden = false;
+    uploads.append(link);
+    pollCountBadge.textContent = '0';
+    pollsGrid.textContent = 'Voting will be available when the service is connected.';
+    suggestPollForm.querySelectorAll('input, textarea, button').forEach(field => { field.disabled = true; });
+    return;
+  }
   refreshUploads();
   const response = await fetch('/api/polls');
   state.polls = (await response.json()).polls || [];
@@ -111,6 +124,7 @@ function renderPlaylist() {
 }
 
 searchInput.addEventListener('input', (e) => {
+  if (staticPreview) return;
   state.searchQuery = e.target.value.trim();
   if (voteView.classList.contains("active")) switchView("arena");
   renderPlaylist();
@@ -190,6 +204,7 @@ function renderPolls() {
 
 suggestPollForm.addEventListener('submit', async (e) => {
   e.preventDefault();
+  if (staticPreview) return;
   const fighterA = document.getElementById('suggestFighterA').value.trim();
   const universeA = document.getElementById('suggestUniverseA').value.trim();
   const fighterB = document.getElementById('suggestFighterB').value.trim();
