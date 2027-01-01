@@ -1,7 +1,7 @@
 *{box-sizing:border-box}
-:root{color-scheme:dark;--red:#ff343e;--pad:clamp(22px,5.6vw,130px);--display:Anton,Impact,sans-serif;--bg:#09090c;--surface:#151519;--surface-2:#19191e;--surface-modal:#101014;--text:#fafafa;--text-muted:#a7a7af;--text-nav:#aaaab3;--text-subtitle:#e1dede;--border:#ffffff20;--border-subtle:#ffffff12;--glass-bg:#14141899;--glass-border:#ffffff55;--glass-hover:#37373e;--track-bg:#ffffff52;--sub-bg:#ffffff;--sub-text:#101014;--sub-hover:#dddddd;--hero-scrim-1:#08080bea;--hero-scrim-2:#08080b99;--hero-thumb-1:#09090cf5;--hero-thumb-2:#09090caa}
+:root{color-scheme:dark;--red:#ff343e;--pad:clamp(22px,5.6vw,130px);--display:'Outfit',sans-serif;--bg:#09090c;--surface:#151519;--surface-2:#19191e;--surface-modal:#101014;--text:#fafafa;--text-muted:#a7a7af;--text-nav:#aaaab3;--text-subtitle:#e1dede;--border:#ffffff20;--border-subtle:#ffffff12;--glass-bg:#14141899;--glass-border:#ffffff55;--glass-hover:#37373e;--track-bg:#ffffff52;--sub-bg:#ffffff;--sub-text:#101014;--sub-hover:#dddddd;--hero-scrim-1:#08080bea;--hero-scrim-2:#08080b99;--hero-thumb-1:#09090cf5;--hero-thumb-2:#09090caa}
 [data-theme="light"]{color-scheme:light;--bg:#f5f5f7;--surface:#ffffff;--surface-2:#e9e9ef;--surface-modal:#ffffff;--text:#111116;--text-muted:#52525e;--text-nav:#52525e;--text-subtitle:#2a2a33;--border:#00000018;--border-subtle:#00000012;--glass-bg:#ffffffcc;--glass-border:#00000026;--glass-hover:#e4e4ec;--track-bg:#0000002e;--sub-bg:#ffffff;--sub-text:#111116;--sub-hover:#e9e9ef;--hero-scrim-1:#f5f5f7f0;--hero-scrim-2:#f5f5f7b8;--hero-thumb-1:#f5f5f7f5;--hero-thumb-2:#f5f5f7b8}
-body{margin:0;background:var(--bg);color:var(--text);font:500 16px 'DM Sans',Arial,sans-serif;transition:background .25s,color .25s}
+body{margin:0;background:var(--bg);color:var(--text);font:500 16px 'Inter',Arial,sans-serif;transition:background .25s,color .25s;-webkit-font-smoothing:antialiased}
 [hidden],#status:empty{display:none!important}
 a,button,select,input{color:inherit;font:inherit;text-decoration:none}
 button,select,a{cursor:pointer;transition:background .22s,color .22s,transform .22s}
@@ -10,7 +10,7 @@ button:active{transform:scale(.96)}
 svg{width:21px;height:21px;flex:none}
 header,nav,.brand,.subscribe,.actions,.slider,.toolbar,footer,#player form,.eyebrow,small,#find{display:flex;align-items:center}
 header{padding:0 var(--pad);height:80px;border-bottom:1px solid var(--border-subtle);background:var(--bg);gap:24px}
-.brand{font:italic 26px var(--display);letter-spacing:-.6px;margin-right:auto}
+.brand{font:800 22px var(--display);letter-spacing:-.5px;margin-right:auto}
 .brand span,.brand svg,em{color:var(--red)}
 .brand svg{width:41px;height:38px;margin-right:10px}
 nav{position:absolute;left:50%;transform:translateX(-50%);gap:38px;height:inherit}
@@ -35,10 +35,10 @@ nav .active:after{content:'';position:absolute;bottom:0;height:3px;left:0;right:
 @keyframes float{0%,100%{opacity:0}35%{opacity:1}100%{transform:translate(55px,-180px)}}
 .eyebrow{gap:13px;font-size:12px;text-transform:uppercase;letter-spacing:3px;font-weight:800}
 .eyebrow i{width:26px;height:14px;transform:skew(-22deg);background:repeating-linear-gradient(90deg,var(--red) 0 5px,transparent 5px 9px)}
-h1,h2{font:400 clamp(70px,6.65vw,138px)/1.05 var(--display);text-transform:uppercase;margin:22px 0 0;letter-spacing:-.02em}
-h1{transform:skew(-6deg);margin-left:.09em}
+h1,h2{font:800 clamp(52px,5.4vw,108px)/1.03 var(--display);text-transform:uppercase;margin:22px 0 0;letter-spacing:-.025em}
+h1{transform:skew(-3deg);margin-left:.05em}
 em{display:block;font-style:normal}
-h1.long{font-size:clamp(46px,5.1vw,110px)}
+h1.long{font-size:clamp(38px,4.2vw,84px)}
 #subtitle{font-size:clamp(16px,1.3vw,22px);color:var(--text-subtitle);margin:18px 0 30px}
 .actions{gap:14px}
 .actions button,.vote-btn,.btn-primary{border-radius:8px;padding:0 25px;height:52px;font-weight:700}
@@ -122,8 +122,8 @@ nav a{font-size:14px}
 .thumbnail #art{background-position:50% 50%;height:62%}
 #hero.thumbnail:before{background:linear-gradient(0deg,var(--bg) 39%,transparent 73%)}
 #hero:before{background:linear-gradient(0deg,var(--bg) 25%,var(--hero-scrim-2) 42%,transparent 75%)}
-h1{font-size:clamp(42px,12.6vw,68px);margin-top:14px}
-h1.long{font-size:9vw}
+h1{font-size:clamp(38px,10.5vw,56px);margin-top:14px}
+h1.long{font-size:8vw}
 .eyebrow{font-size:10px}
 #subtitle{margin:12px 0 20px;font-size:15px}
 .actions button{height:46px;padding:0 18px;font-size:14px}
