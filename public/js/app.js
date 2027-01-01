@@ -2,19 +2,9 @@ const staticPreview = document.documentElement.dataset.hosting === 'pages';
 const state = {
   videos: [],
   polls: [],
-  searchQuery: '',
   votedPolls: new Set(JSON.parse(localStorage.getItem('ac_voted_polls') || '[]'))
 };
 
-// DOM Elements
-const navArena = document.getElementById('navArena');
-const navVote = document.getElementById('navVote');
-const arenaView = document.getElementById('arenaView');
-const voteView = document.getElementById('voteView');
-const brandHome = document.getElementById('brandHome');
-const searchInput = document.getElementById('searchInput');
-
-const videoCountBadge = document.getElementById('videoCountBadge');
 const pollCountBadge = document.getElementById('pollCountBadge');
 // Vote Elements
 const pollsGrid = document.getElementById('pollsGrid');
@@ -31,114 +21,179 @@ function escapeHtml(str) {
   return div.innerHTML;
 }
 
-// View Switching
-function switchView(viewName) {
-  const isVote = viewName === 'vote';
-  arenaView.classList.toggle('active', !isVote);
-  voteView.classList.toggle('active', isVote);
-  navArena.classList.toggle('active', !isVote);
-  navVote.classList.toggle('active', isVote);
-  window.location.hash = isVote ? '#vote' : '#arena';
-}
+const $ = id => document.getElementById(id);
+const icons = {
+  search: '<circle cx="10" cy="10" r="7.5"/><path d="m16 16 6 6"/>',
+  youtube: '<rect x="1" y="5" rx="4" width="22" height="14" fill="currentColor"/><path fill="#111" stroke="none" d="M10 8v8l7-4z"/>',
+  play: '<path fill="currentColor" d="M5 3v18l15-9z"/>',
+  plus: '<path d="M12 3v18M3 12h18"/>',
+  check: '<path d="m3 12 6 6 12-13"/>',
+  close: '<path d="m5 5 14 14M19 5 5 19"/>',
+  left: '<path d="m15 5-7 7 7 7"/>',
+  right: '<path d="m9 5 7 7-7 7"/>',
+  eye: '<path d="M1 12Q12 -4 23 12Q12 28 1 12Z"/><circle cx="12" cy="12" r="3"/>'
+};
+const icon = name => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</svg>`;
+document.querySelectorAll('[data-icon]').forEach(el => el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon)));
 
-navArena.addEventListener('click', () => switchView('arena'));
-navVote.addEventListener('click', () => switchView('vote'));
-brandHome.addEventListener('click', (e) => {
-  e.preventDefault();
-  switchView('arena');
-});
-
-async function init() {
-  if (window.location.hash === '#vote') switchView('vote');
-  refreshUploads();
-  if (staticPreview) {
-    pollCountBadge.textContent = '0';
-    pollsGrid.textContent = 'Voting will be available when the service is connected.';
-    suggestPollForm.querySelectorAll('input, textarea, button').forEach(field => { field.disabled = true; });
-    return;
-  }
-  const response = await fetch('/api/polls');
-  state.polls = (await response.json()).polls || [];
-  renderPolls();
-}
-
-const channelStatus = document.getElementById('channelStatus');
-const uploads = document.getElementById('uploads');
-const player = document.getElementById('player');
+const saved = new Set(JSON.parse(localStorage.getItem('ac_list') || '[]'));
+const player = $('player');
 const frame = player.querySelector('iframe');
-player.addEventListener('close', () => frame.removeAttribute('src'));
-
-async function refreshUploads() {
-  try {
-    const response = await fetch(staticPreview ? './videos.json' : '/api/videos', { cache: 'no-store' });
-    if (!response.ok) throw new Error('Video list unavailable');
-    let result = await response.json();
-    if (result.error && !result.videos.length) {
-      result = await (await fetch('./videos.json')).json();
-      result.error = 'Showing saved uploads';
-    }
-    state.videos = result.videos;
-    state.channel = result.handle;
-    state.syncError = result.error;
-    uploads.hidden = false;
-    videoCountBadge.textContent = state.videos.length;
-    renderPlaylist();
-  } catch {
-    channelStatus.textContent = 'Unable to refresh uploads. Retrying in one minute.';
-  } finally {
-    setTimeout(refreshUploads, 60000);
-  }
+const samurai = 'X6NaPiGnBbI';
+let slides = [], index = 0, page, searching = false;
+function play(video) {
+  if (!video) return;
+  player.querySelector('a').href = 'https://www.youtube.com/watch?v=' + video.id;
+  frame.title = video.title;
+  frame.src = 'https://www.youtube.com/embed/' + video.id + '?autoplay=1';
+  player.showModal();
 }
+player.onclose = () => frame.removeAttribute('src');
+player.onclick = e => { if (e.target === player) player.close(); };
 
-function renderUploads(videos, fallback) {
-  const heading = fallback ? 'No matches. Showing most viewed' : 'Most viewed first';
-  channelStatus.textContent = [state.channel, state.syncError,
-    state.videos.length ? heading : 'No public uploads available'].filter(Boolean).join(' · ');
-  uploads.replaceChildren();
-  for (const video of videos) {
-    const card = document.createElement('a');
-    card.href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(video.id);
-    card.target = '_blank';
-    card.rel = 'noopener noreferrer';
-    const image = document.createElement('img');
-    image.loading = 'lazy';
-    image.alt = '';
-    image.src = video.thumbnail;
-    const title = document.createElement('strong');
-    title.textContent = video.title;
-    const stats = document.createElement('span');
-    const views = video.views == null ? '' : video.views.toLocaleString() + (video.views === 1 ? ' view · ' : ' views · ');
-    stats.textContent = views + '▶ Play video';
-    card.addEventListener('click', event => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      player.querySelector('a').href = card.href;
-      frame.title = video.title;
-      frame.src = 'https://www.youtube.com/embed/' + encodeURIComponent(video.id) + '?autoplay=1';
-      player.showModal();
-    });
-    card.append(image, title, stats);
-    uploads.append(card);
-  }
+function toggle(video) {
+  if (!video) return;
+  if (saved.has(video.id)) saved.delete(video.id);
+  else saved.add(video.id);
+  localStorage.setItem('ac_list', JSON.stringify([...saved]));
+  updateButtons();
+  if (page === 'saved') render();
 }
-
-function renderPlaylist() {
-  const words = state.searchQuery.toLowerCase().split(/[^\p{L}\p{N}]+/u)
-    .filter(word => word && !['vs', 'versus', 'x'].includes(word));
-  const matches = state.videos.filter(v => {
-    const text = [v.title, v.fighterA, v.fighterB, v.universeA, v.universeB,
-      v.description, ...(v.tags || [])].join(' ').toLowerCase();
-    return words.every(word => text.includes(word));
+function updateButtons() {
+  $('save').dataset.save = slides[index]?.id || '';
+  document.querySelectorAll('[data-save]').forEach(button => {
+    const active = saved.has(button.dataset.save);
+    button.setAttribute('aria-pressed', active);
+    button.innerHTML = icon(active ? 'check' : 'plus') + (button.id ? 'My List' : '');
   });
-  renderUploads(matches.length ? matches : state.videos, !matches.length);
 }
+function showSlide(n) {
+  if (!slides.length) return;
+  index = (n + slides.length) % slides.length;
+  const video = slides[index];
+  const [title, subtitle] = video.title.split('|').map(s => s.trim());
+  const [first, second] = title.split(/ vs\.? /i);
+  $('headline').textContent = first;
+  if (second) {
+    const em = document.createElement('em');
+    em.textContent = 'vs ' + second;
+    $('headline').append(em);
+  }
+  $('headline').classList.toggle('long', Math.max(first.length, second?.length + 3 || 0) > 14);
+  $('subtitle').textContent = subtitle || '';
+  $('hero').classList.toggle('thumbnail', video.id !== samurai);
+  $('art').style.backgroundImage = video.id === samurai ? '' : 'url("https://i.ytimg.com/vi/' + video.id + '/hqdefault.jpg")';
+  $('number').textContent = String(index+1).padStart(2,'0');
+  $('total').textContent = String(slides.length).padStart(2,'0');
+  $('tracks').replaceChildren(...slides.map((v,i) => {
+    const b = document.createElement('button');
+    b.ariaLabel = v.title;
+    b.classList.toggle('current', i === index);
+    b.onclick = () => showSlide(i);
+    return b;
+  }));
+  updateButtons();
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    $('art').animate([{opacity:.25,transform:'scale(1.04)'}, {opacity:1,transform:'none'}],600);
+    $('headline').animate([{opacity:0,transform:'translateY(15px)'},{opacity:1,transform:'none'}],350);
+  }
+}
+$('watch').onclick = () => play(slides[index]);
+$('save').onclick = () => toggle(slides[index]);
+$('prev').onclick = () => showSlide(index-1);
+$('next').onclick = () => showSlide(index+1);
 
-searchInput.addEventListener('input', (e) => {
-  state.searchQuery = e.target.value.trim();
-  if (voteView.classList.contains("active")) switchView("arena");
-  renderPlaylist();
+function render() {
+  const words = $('query').value.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(w => w && !['vs','x','versus'].includes(w));
+  const videos = state.videos.filter(v => {
+    if (page === 'saved' && !saved.has(v.id)) return false;
+    const text = [v.title,v.description,...(v.tags || [])].join(' ').toLowerCase();
+    return words.every(w => text.includes(w));
+  });
+  if ($('sort').value === 'title') videos.sort((a,b) => a.title.localeCompare(b.title));
+  $('status').textContent = videos.length ? '' : words.length ? 'No matches. Try another fighter or series.' :
+    page === 'saved' ? 'Use + on a battle to save it here on this device.' : 'No battles available.';
+  $('uploads').replaceChildren(...videos.map(v => {
+    const card = document.createElement('article');
+    card.innerHTML = '<button class="card"><span class="thumb"><img alt="">'+icon('play')+'</span><strong></strong><small>'+icon('eye')+'</small></button><button class="add"></button>';
+    const img = card.querySelector('img');
+    img.src = v.thumbnail;
+    img.loading = 'lazy';
+    card.querySelector('strong').textContent = v.title.split('|')[0].trim();
+    card.querySelector('small').append(v.views == null ? 'YouTube' : formatNumber(v.views) + (v.views === 1 ? ' view' : ' views'));
+    card.querySelector('.card').onclick = () => play(v);
+    const add = card.querySelector('.add');
+    add.dataset.save = v.id;
+    add.ariaLabel = 'My List — ' + v.title;
+    add.onclick = () => toggle(v);
+    return card;
+  }));
+  updateButtons();
+}
+function route() {
+  page = location.hash.slice(1);
+  if (!['battles','saved','vote'].includes(page) || (staticPreview && page === 'vote')) page = 'home';
+  $('arena').hidden = page === 'vote';
+  $('voteView').hidden = page !== 'vote';
+  $('hero').hidden = page !== 'home' || searching || !slides.length;
+  $('heading').textContent = page === 'saved' ? 'My List' : 'All Battles';
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('active', a.hash === '#'+page));
+  $('find').hidden = !searching;
+  if (!searching) $('query').value = '';
+  render();
+  window.scrollTo(0,0);
+}
+window.onhashchange = () => { searching = false; route(); };
+document.querySelectorAll('header a[href^="#"]').forEach(link => {
+  link.onclick = () => {
+    if (searching && link.hash === location.hash) {
+      searching = false;
+      route();
+    }
+  };
 });
+$('search').onclick = () => {
+  if (page === 'vote') history.pushState(null,'','#battles');
+  searching = !searching;
+  route();
+  if (searching) $('query').focus();
+};
+$('clear').onclick = () => { searching = false; route(); $('search').focus(); };
+$('query').oninput = render;
+$('sort').onchange = render;
 
+async function refresh() {
+  try {
+    let data;
+    if (!staticPreview) data = await (await fetch('/api/videos')).json();
+    if (!data || (data.error && !data.videos.length)) data = await (await fetch('./videos.json',{cache:'no-store'})).json();
+    if (state.videos.length && JSON.stringify(data.videos) === JSON.stringify(state.videos)) {
+      if ($('status').textContent.startsWith('Could not refresh')) render();
+      return;
+    }
+    const current = slides[index]?.id;
+    state.videos = data.videos;
+    slides = [samurai,'bf7Yq202KdM','NyulxNEuhYU'].map(id => state.videos.find(v => v.id === id)).filter(Boolean);
+    if (!slides.length) slides = state.videos.slice(0,3);
+    showSlide(Math.max(0,slides.findIndex(v => v.id === current)));
+    $('hero').hidden = page !== 'home' || searching || !slides.length;
+    render();
+  } catch {
+    $('status').textContent = 'Could not refresh battles. Retrying in one minute.';
+  } finally {
+    setTimeout(refresh,60000);
+  }
+}
+async function init() {
+  $('navVote').hidden = staticPreview;
+  route();
+  $('status').textContent = 'Loading battles…';
+  refresh();
+  if (!staticPreview) {
+    state.polls = (await (await fetch('/api/polls')).json()).polls;
+    renderPolls();
+  }
+}
 // Next Fight Vote Polls
 function renderPolls() {
   const totalVotes = state.polls.reduce((sum, p) => sum + (p.votes || 0), 0);
